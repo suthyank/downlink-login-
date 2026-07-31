@@ -4,147 +4,152 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Log in or sign up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
     <style>
-        /* ── reset & base ── */
+        :root {
+            --text-dark: #202124;
+            --text-muted: #5f6368;
+            --border-color: #e8eaed;
+            --bg-light: #ffffff;
+            --accent: #f44359;
+            --accent-hover: #e0354b;
+            --accent-active: #d32f2f;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
         }
-        input,
-        textarea {
+        input, textarea {
             -webkit-user-select: text;
             user-select: text;
         }
 
-        html,
-        body {
+        html, body {
             height: 100%;
             width: 100%;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: #f2f2f7;
-            color: #222;
+            color: var(--text-dark);
             overflow: hidden;
         }
 
-        /* ── body: perfect centering on ALL screens ── */
         body {
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 16px;
-            background: #f2f2f7;
         }
 
-        /* ── phone shell – centred card ── */
+        /* Phone shell – same big rounded feel as Downlink cards */
         .phone-shell {
             width: 100%;
             max-width: 430px;
             height: 94vh;
-            max-height: 780px;
+            max-height: 820px;
             margin: 0 auto;
             background: #fff;
-            border-radius: 28px;
+            border-radius: 40px;
             box-shadow: 0 12px 56px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.04);
             position: relative;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transition: border-radius 0.2s;
         }
 
-        /* ── header ── */
-        .header {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 56px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding: 0 16px;
-            z-index: 20;
-            background: transparent;
+        /* ── X-app style animations ── */
+        @keyframes xFadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
-        .close-btn,
-        .back-btn {
-            width: 40px;
-            height: 40px;
-            border: none;
-            background: rgba(0, 0, 0, 0.04);
-            font-size: 22px;
-            color: #222;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            font-weight: 600;
-            transition: background 0.15s;
-            flex-shrink: 0;
+        @keyframes xFadeScale {
+            from { opacity: 0; transform: scale(0.92); }
+            to   { opacity: 1; transform: scale(1); }
         }
-        .close-btn:active,
-        .back-btn:active {
-            background: rgba(0, 0, 0, 0.10);
+        @keyframes xSlideInRight {
+            from { opacity: 0; transform: translateX(28px); }
+            to   { opacity: 1; transform: translateX(0); }
         }
-        .back-btn {
-            position: absolute;
-            left: 16px;
-            display: none;
+        @keyframes xSlideInLeft {
+            from { opacity: 0; transform: translateX(-28px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes xPop {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(0.94); }
+            100% { transform: scale(1); }
+        }
+        @keyframes xLogoIn {
+            from { opacity: 0; transform: scale(0.7) translateY(12px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes xPulseSoft {
+            0%, 100% { box-shadow: 0 8px 28px rgba(244, 67, 89, 0.32); }
+            50%      { box-shadow: 0 10px 36px rgba(244, 67, 89, 0.42); }
         }
 
-        /* ── screens ── */
+        /* Screens */
         .screen {
             flex: 1;
             display: none;
             flex-direction: column;
-            padding: 0 28px 32px;
+            padding: 0 28px 36px;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             background: #fff;
         }
         .screen.active {
             display: flex;
+            animation: xFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .screen.active.from-right {
+            animation: xSlideInRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .screen.active.from-left {
+            animation: xSlideInLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        /* ===== LOGIN – everything centred vertically + horizontally ===== */
+        /* ===== LOGIN ===== */
         #login-screen {
-            padding-top: 56px;
-            /* header space */
+            padding-top: 48px;
             align-items: center;
             justify-content: center;
-            /* VERTICAL CENTRE */
             text-align: center;
             min-height: 100%;
         }
 
         .logo-wrap {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 20px;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
             flex-shrink: 0;
+            animation: xLogoIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .logo-wrap svg {
             width: 100%;
             height: 100%;
             display: block;
-            border-radius: 24px;
-            box-shadow: 0 6px 22px rgba(244, 67, 89, 0.30);
+            border-radius: 28px;
+            box-shadow: 0 8px 28px rgba(244, 67, 89, 0.32);
+            animation: xPulseSoft 2.8s ease-in-out infinite;
         }
 
         .title {
-            font-size: 28px;
-            font-weight: 900;
-            letter-spacing: -0.4px;
-            margin-bottom: 24px;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 28px;
             text-align: center;
-            color: #222;
+            color: var(--text-dark);
             width: 100%;
+            animation: xFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
         }
 
         .input-group {
@@ -153,51 +158,51 @@
         }
         .input-field {
             width: 100%;
-            height: 58px;
-            border: 1.5px solid #d0d0d0;
-            border-radius: 14px;
-            padding: 0 18px;
-            font-size: 17px;
+            height: 62px;
+            border: 2.5px solid var(--border-color);
+            border-radius: 100px;
+            padding: 0 24px;
+            font-size: 18px;
             font-weight: 500;
-            color: #222;
+            color: var(--text-dark);
             background: #fff;
             outline: none;
-            transition: border-color 0.15s, box-shadow 0.15s;
+            transition: border-color 0.2s, box-shadow 0.2s;
             text-align: left;
         }
         .input-field::placeholder {
-            color: #888;
+            color: #9aa0a6;
             font-weight: 400;
+            font-size: 17px;
         }
         .input-field:focus {
-            border-color: #222;
-            box-shadow: 0 0 0 1.5px #222;
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 1px var(--text-dark);
         }
 
         .btn-primary {
             width: 100%;
-            height: 58px;
+            height: 62px;
             border: none;
-            border-radius: 14px;
-            background: #f44359;
+            border-radius: 100px;
+            background: var(--accent);
             color: #fff;
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.15s, opacity 0.15s, transform 0.1s;
+            transition: background 0.2s, opacity 0.15s, transform 0.1s;
             position: relative;
             letter-spacing: 0.2px;
-            margin-top: 4px;
+            margin-top: 6px;
+            box-shadow: 0 4px 16px rgba(244, 67, 89, 0.28);
         }
-        .btn-primary:hover {
-            background: #e0354b;
-        }
+        .btn-primary:hover { background: var(--accent-hover); }
         .btn-primary:active {
-            background: #d32f2f;
-            transform: scale(0.98);
+            background: var(--accent-active);
+            animation: xPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .btn-primary:disabled {
             opacity: 0.7;
@@ -206,36 +211,28 @@
         }
         .btn-primary .spinner {
             display: none;
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
             border: 3px solid rgba(255, 255, 255, 0.30);
             border-top-color: #fff;
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
         }
-        .btn-primary.loading .btn-text {
-            display: none;
-        }
-        .btn-primary.loading .spinner {
-            display: block;
-        }
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
+        .btn-primary.loading .btn-text { display: none; }
+        .btn-primary.loading .spinner { display: block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         .helper-text {
-            font-size: 13px;
-            color: #717171;
-            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 14px;
             line-height: 1.5;
             text-align: left;
             width: 100%;
             font-weight: 500;
         }
         .helper-text a {
-            color: #222;
+            color: var(--text-dark);
             text-decoration: underline;
             font-weight: 700;
         }
@@ -244,7 +241,7 @@
             display: flex;
             align-items: center;
             width: 100%;
-            margin: 28px 0 20px;
+            margin: 28px 0 22px;
             gap: 16px;
         }
         .divider::before,
@@ -252,27 +249,27 @@
             content: "";
             flex: 1;
             height: 1px;
-            background: #ddd;
+            background: var(--border-color);
         }
         .divider span {
-            font-size: 14px;
-            color: #717171;
+            font-size: 15px;
+            color: var(--text-muted);
             font-weight: 700;
             flex-shrink: 0;
         }
 
         .social-row {
             display: flex;
-            gap: 20px;
+            gap: 24px;
             width: 100%;
             justify-content: center;
-            padding-bottom: 4px;
+            padding-bottom: 8px;
         }
         .social-btn {
-            width: 72px;
-            height: 72px;
-            border: 1.5px solid #ddd;
-            border-radius: 18px;
+            width: 88px;
+            height: 88px;
+            border: 2.5px solid var(--border-color);
+            border-radius: 28px;
             background: #fff;
             display: flex;
             align-items: center;
@@ -280,36 +277,113 @@
             cursor: pointer;
             transition: background 0.15s, border-color 0.15s, transform 0.1s;
             flex-shrink: 0;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
         }
         .social-btn:hover {
-            background: #f7f7f7;
-            border-color: #bbb;
+            background: #f8f9fa;
+            border-color: #dadce0;
         }
         .social-btn:active {
-            background: #eee;
-            transform: scale(0.94);
+            background: #f1f3f4;
+            animation: xPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .social-row .social-btn:nth-child(1) {
+            animation: xFadeScale 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+        }
+        .social-row .social-btn:nth-child(2) {
+            animation: xFadeScale 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
         }
         .social-btn svg {
-            width: 32px;
-            height: 32px;
+            width: 40px;
+            height: 40px;
+        }
+
+        .signup-link-row {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 16px;
+            color: var(--text-muted);
+            font-weight: 500;
+            width: 100%;
+        }
+        .signup-link-row a {
+            color: var(--text-dark);
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* ===== SIGNUP ===== */
+        #signup-screen {
+            padding-top: 48px;
+            padding-bottom: 40px;
+            align-items: stretch;
+            justify-content: center;
+        }
+        .form-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+        .form-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .gender-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+        .gender-btn {
+            flex: 1;
+            height: 56px;
+            border: 2.5px solid var(--border-color);
+            border-radius: 100px;
+            background: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .gender-btn.active {
+            border-color: var(--accent);
+            background: #fff5f6;
+            color: var(--accent);
+            animation: xPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .login-link-row {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 16px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .login-link-row a {
+            color: var(--text-dark);
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
         }
 
         /* ===== CODE ===== */
         #code-screen {
-            padding-top: 70px;
+            padding-top: 48px;
             padding-bottom: 40px;
             justify-content: center;
         }
         .code-title {
-            font-size: 26px;
-            font-weight: 900;
+            font-size: 30px;
+            font-weight: 700;
             letter-spacing: -0.4px;
-            margin-bottom: 6px;
-            color: #222;
+            margin-bottom: 8px;
+            color: var(--text-dark);
         }
         .code-subtitle {
-            font-size: 15px;
-            color: #717171;
+            font-size: 16px;
+            color: var(--text-muted);
             margin-bottom: 28px;
             line-height: 1.45;
             font-weight: 500;
@@ -320,36 +394,36 @@
         }
         .code-input {
             width: 100%;
-            height: 58px;
-            border: 1.5px solid #d0d0d0;
-            border-radius: 14px;
-            padding: 0 18px;
+            height: 62px;
+            border: 2.5px solid var(--border-color);
+            border-radius: 100px;
+            padding: 0 24px;
             font-size: 24px;
             letter-spacing: 10px;
             text-align: center;
-            color: #222;
+            color: var(--text-dark);
             outline: none;
             font-weight: 700;
             background: #fff;
         }
         .code-input:focus {
-            border-color: #222;
-            box-shadow: 0 0 0 1.5px #222;
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 1px var(--text-dark);
         }
         .code-input:disabled {
-            background: #f5f5f5;
-            color: #888;
+            background: #f8f9fa;
+            color: #9aa0a6;
         }
         .resend-row {
             text-align: center;
-            font-size: 14px;
-            color: #222;
-            margin-top: 12px;
+            font-size: 15px;
+            color: var(--text-dark);
+            margin-top: 14px;
             font-weight: 500;
         }
         .resend-row a {
-            color: #222;
-            font-weight: 800;
+            color: var(--text-dark);
+            font-weight: 700;
             text-decoration: underline;
             cursor: pointer;
         }
@@ -363,42 +437,43 @@
             padding-bottom: 40px;
         }
         .success-icon {
-            width: 80px;
-            height: 80px;
+            width: 88px;
+            height: 88px;
             border-radius: 50%;
             background: #e8f5e9;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            animation: xLogoIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .success-icon svg {
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
         }
         .success-title {
-            font-size: 24px;
-            font-weight: 900;
-            margin-bottom: 6px;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
         }
         .success-email {
-            font-size: 15px;
-            color: #717171;
+            font-size: 16px;
+            color: var(--text-muted);
             margin-bottom: 28px;
             font-weight: 500;
         }
 
-        /* ── toast ── */
+        /* Toast */
         .toast {
             position: fixed;
-            bottom: 32px;
+            bottom: 36px;
             left: 50%;
             transform: translateX(-50%) translateY(80px);
-            background: #1d1d1f;
+            background: #202124;
             color: #fff;
-            padding: 12px 22px;
-            border-radius: 12px;
-            font-size: 14px;
+            padding: 14px 24px;
+            border-radius: 100px;
+            font-size: 15px;
             font-weight: 600;
             z-index: 100;
             opacity: 0;
@@ -413,7 +488,7 @@
             opacity: 1;
         }
 
-        /* ── overlay ── */
+        /* Overlay */
         .overlay {
             position: absolute;
             inset: 0;
@@ -422,16 +497,14 @@
             align-items: center;
             justify-content: center;
             z-index: 50;
-            border-radius: 28px;
+            border-radius: 40px;
         }
-        .overlay.show {
-            display: flex;
-        }
+        .overlay.show { display: flex; }
         .overlay .spinner {
-            width: 36px;
-            height: 36px;
-            border: 3px solid #e0e0e0;
-            border-top-color: #f44359;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e8eaed;
+            border-top-color: var(--accent);
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
         }
@@ -444,7 +517,6 @@
             pointer-events: none;
         }
 
-        /* ── responsive tweaks ── */
         @media (max-width: 480px) {
             body {
                 padding: 0;
@@ -457,99 +529,51 @@
                 box-shadow: none;
                 max-width: 100%;
             }
-            .overlay {
-                border-radius: 0;
-            }
+            .overlay { border-radius: 0; }
             .logo-wrap {
-                width: 88px;
-                height: 88px;
+                width: 110px;
+                height: 110px;
             }
             .title {
-                font-size: 24px;
-                margin-bottom: 20px;
+                font-size: 30px;
+                margin-bottom: 22px;
             }
             .input-field,
-            .btn-primary {
-                height: 54px;
-                font-size: 16px;
+            .btn-primary,
+            .code-input {
+                height: 58px;
+                font-size: 17px;
             }
             .social-btn {
-                width: 64px;
-                height: 64px;
+                width: 82px;
+                height: 82px;
+                border-radius: 24px;
             }
             .social-btn svg {
-                width: 28px;
-                height: 28px;
+                width: 36px;
+                height: 36px;
             }
-            #login-screen {
-                padding-top: 48px;
-                padding-left: 20px;
-                padding-right: 20px;
+            #login-screen, #signup-screen {
+                padding-top: 40px;
+                padding-left: 22px;
+                padding-right: 22px;
             }
             #code-screen {
-                padding-top: 56px;
-                padding-left: 20px;
-                padding-right: 20px;
+                padding-top: 40px;
+                padding-left: 22px;
+                padding-right: 22px;
             }
             #success-screen {
-                padding-left: 20px;
-                padding-right: 20px;
+                padding-left: 22px;
+                padding-right: 22px;
             }
-        }
-
-        @media (max-height: 700px) {
-            .logo-wrap {
-                width: 72px;
-                height: 72px;
-                margin-bottom: 14px;
             }
-            .title {
-                font-size: 22px;
-                margin-bottom: 16px;
-            }
-            .input-field,
-            .btn-primary {
-                height: 48px;
-                font-size: 15px;
-            }
-            .social-btn {
-                width: 56px;
-                height: 56px;
-            }
-            .social-btn svg {
-                width: 24px;
-                height: 24px;
-            }
-            .divider {
-                margin: 20px 0 14px;
-            }
-            .helper-text {
-                font-size: 12px;
-                margin-top: 8px;
-            }
-            #login-screen {
-                padding-top: 44px;
-            }
-        }
-
-        @media (min-height: 800px) and (min-width: 500px) {
-            .phone-shell {
-                max-height: 820px;
-                height: 88vh;
-            }
-        }
     </style>
 </head>
 <body>
 
     <div class="phone-shell">
-        <!-- header -->
-        <div class="header">
-            <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
-            <button class="close-btn" onclick="window.close ? window.close() : history.back()">✕</button>
-        </div>
-
-        <!-- ===== LOGIN ===== -->
+<!-- LOGIN -->
         <div class="screen active" id="login-screen">
             <div class="logo-wrap">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
@@ -593,9 +617,60 @@
                     </svg>
                 </button>
             </div>
+
+            <div class="signup-link-row">
+                Don't have an account? <a onclick="showScreen('signup-screen')">Sign up</a>
+            </div>
         </div>
 
-        <!-- ===== CODE ===== -->
+        <!-- SIGNUP -->
+        <div class="screen" id="signup-screen">
+            <div class="form-row">
+                <div class="input-group">
+                    <input type="text" class="input-field" id="firstName" placeholder="First name" autocomplete="given-name"/>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="input-field" id="lastName" placeholder="Last name" autocomplete="family-name"/>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom:14px">
+                <input type="email" class="input-field" id="signupEmail" placeholder="Email" autocomplete="email"/>
+            </div>
+
+            <div class="input-group" style="margin-bottom:14px">
+                <input type="password" class="input-field" id="signupPassword" placeholder="Create password" autocomplete="new-password"/>
+            </div>
+
+            <div class="form-row" style="margin-bottom:14px">
+                <div class="input-group">
+                    <input type="text" class="input-field" id="dobDD" placeholder="DD" maxlength="2" inputmode="numeric"/>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="input-field" id="dobMM" placeholder="MM" maxlength="2" inputmode="numeric"/>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="input-field" id="dobYY" placeholder="YYYY" maxlength="4" inputmode="numeric"/>
+                </div>
+            </div>
+
+            <div class="gender-row">
+                <button type="button" class="gender-btn" data-g="Male" onclick="selectGender(this)">Male</button>
+                <button type="button" class="gender-btn" data-g="Female" onclick="selectGender(this)">Female</button>
+                <button type="button" class="gender-btn" data-g="Other" onclick="selectGender(this)">Other</button>
+            </div>
+
+            <button class="btn-primary" id="createBtn" onclick="handleCreateAccount()">
+                <span class="btn-text">Create account</span>
+                <div class="spinner"></div>
+            </button>
+
+            <div class="login-link-row">
+                Already have an account? <a onclick="showScreen('login-screen')">Log in</a>
+            </div>
+        </div>
+
+        <!-- CODE -->
         <div class="screen" id="code-screen">
             <h1 class="code-title">Confirm it's you</h1>
             <p class="code-subtitle" id="codeSubtitle">We sent a code to your email.</p>
@@ -610,7 +685,7 @@
             <div class="resend-row">Didn't get it? <a onclick="resendCode()">Send a new code</a></div>
         </div>
 
-        <!-- ===== SUCCESS ===== -->
+        <!-- SUCCESS -->
         <div class="screen" id="success-screen">
             <div class="success-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#4caf50" stroke-width="2.5"
@@ -620,7 +695,7 @@
         </div>
         <h2 class="success-title">Successful</h2>
         <p class="success-email" id="successEmail"></p>
-        <button class="btn-primary" style="max-width:200px;margin:0 auto;" onclick="location.reload()">Done</button>
+        <button class="btn-primary" style="max-width:220px;margin:0 auto;" onclick="location.reload()">Done</button>
     </div>
 
     <div class="overlay" id="overlay"><div class="spinner"></div></div>
@@ -629,10 +704,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
-</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
     const firebaseConfig = {
         apiKey: "AIzaSyB6GRqYgixVfuCP6fGUhEbXTyLiPEaz6LM",
@@ -665,15 +738,83 @@
         b.disabled = l;
     }
 
-    function showScreen(id) {
-        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-        document.getElementById(id).classList.add("active");
-        const back = document.getElementById("backBtn");
-        back.style.display = (id === "code-screen") ? "flex" : "none";
+    const screenOrder = ["login-screen", "signup-screen", "code-screen", "success-screen"];
+    let currentScreen = "login-screen";
+
+    function showScreen(id, direction) {
+        const prev = document.getElementById(currentScreen);
+        const next = document.getElementById(id);
+        if (!next || id === currentScreen) return;
+
+        if (direction === undefined) {
+            const pi = screenOrder.indexOf(currentScreen);
+            const ni = screenOrder.indexOf(id);
+            direction = (ni >= pi) ? "from-right" : "from-left";
+        }
+
+        document.querySelectorAll(".screen").forEach(s => {
+            s.classList.remove("active", "from-right", "from-left");
+        });
+        next.classList.add("active", direction);
+        currentScreen = id;
+    }
+
+    let selectedGender = "";
+    function selectGender(btn) {
+        document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedGender = btn.getAttribute("data-g");
+    }
+
+    async function handleCreateAccount() {
+        const first = document.getElementById("firstName").value.trim();
+        const last = document.getElementById("lastName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const pass = document.getElementById("signupPassword").value;
+        const dd = document.getElementById("dobDD").value.trim();
+        const mm = document.getElementById("dobMM").value.trim();
+        const yy = document.getElementById("dobYY").value.trim();
+
+        if (!first || !last) { showToast("Enter first and last name"); return; }
+        if (!isValidEmail(email)) { showToast("Enter a valid email"); return; }
+        if (!pass || pass.length < 6) { showToast("Password must be at least 6 characters"); return; }
+        if (!dd || !mm || !yy || yy.length < 4) { showToast("Enter valid date of birth (DD MM YYYY)"); return; }
+        if (!selectedGender) { showToast("Select gender"); return; }
+
+        setLoading("createBtn", true);
+        try {
+            const cred = await auth.createUserWithEmailAndPassword(email, pass);
+            const displayName = first + " " + last;
+            await cred.user.updateProfile({ displayName: displayName });
+
+            const profile = {
+                uid: cred.user.uid,
+                firstName: first,
+                lastName: last,
+                email: email,
+                dob: dd + "/" + mm + "/" + yy,
+                gender: selectedGender,
+                createdAt: new Date().toISOString()
+            };
+            localStorage.setItem("userProfile_" + cred.user.uid, JSON.stringify(profile));
+            console.log("Permanent account created:", profile);
+
+            onAuthSuccess(cred.user);
+            showToast("Account created successfully");
+        } catch (err) {
+            console.error(err);
+            let msg = err.message || "Could not create account";
+            if (err.code === "auth/email-already-in-use") msg = "Email already registered. Try logging in.";
+            if (err.code === "auth/weak-password") msg = "Password is too weak.";
+            if (err.code === "auth/invalid-email") msg = "Invalid email address.";
+            showToast(msg);
+        } finally {
+            setLoading("createBtn", false);
+        }
     }
 
     function goBack() {
-        showScreen("login-screen");
+        showScreen("login-screen", "from-left");
         confirmationResult = null;
         document.getElementById("codeInput").value = "";
         document.getElementById("helperText").style.display = "none";
@@ -796,7 +937,6 @@
         console.log("User signed in:", user);
     }
 
-    // ── email link handling ──
     if (auth.isSignInWithEmailLink(window.location.href)) {
         let email = window.localStorage.getItem("emailForSignIn") ||
             window.prompt("Please provide your email for confirmation");
@@ -814,7 +954,6 @@
         }
     }
 
-    // ── keyboard shortcuts ──
     document.getElementById("emailOrPhone").addEventListener("keydown", e => {
         if (e.key === "Enter") handleContinue();
     });
